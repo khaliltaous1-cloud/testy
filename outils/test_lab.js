@@ -37,11 +37,9 @@ const chk = (ok, txt) => res.push((ok ? "  ok  " : "  ECHEC") + " " + txt);
   await wait(250);
   window.location.hash = "#lab"; await wait(250);
 
-  // ---- panneau de réglages
-  chk(!!d.querySelector("#ia-oug") && !!d.querySelector("#ia-prov"), "panneau « Source des réponses » présent");
-  chk(d.querySelector("#ia-src").textContent === "locale", "source affichée : locale par défaut");
-  d.querySelector("#ia-oug").click(); await wait(40);
-  chk(d.querySelector("#ia-pan").hidden === false, "le panneau se déplie au clic");
+  // ---- aucun réglage de clé n'est proposé aux visiteurs
+  chk(!d.querySelector("#ia-oug") && !d.querySelector("#ia-prov"), "panneau « Source des réponses » absent");
+  chk(d.querySelectorAll(".iac, .iapo").length === 0, "aucun bloc de configuration dans le Lab");
 
   // ---- assistant local : plusieurs questions
   const questions = [
@@ -60,6 +58,7 @@ const chk = (ok, txt) => res.push((ok ? "  ok  " : "  ECHEC") + " " + txt);
     await wait(2600);
     const msg = [...box.children].slice(n).map(x => x.textContent).join(" | ");
     chk(attendu.test(msg), `« ${q.slice(0, 44)}… » → ${msg.slice(0, 78).replace(/\s+/g, " ")}`);
+    box.innerHTML = box.children.length ? box.innerHTML : "";
   }
 
   // ---- audio
