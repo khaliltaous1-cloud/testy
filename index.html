@@ -798,11 +798,6 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1p
 
 <style>
 .lab h2{font-size:clamp(26px,3vw,34px)}
-.iac{margin-top:14px;display:grid;gap:10px}
-.iapo{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.iapo label{display:grid;gap:4px;font-size:14px;font-weight:600}
-.iapo input,.iapo select{min-height:42px;font:inherit;font-size:15.5px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.iapo .dlr{margin:2px 0 0}
 .lnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .lnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #3c5c7c;color:#fff;text-decoration:none}
 .lnav a:hover{border-color:var(--gold)}
@@ -851,17 +846,7 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1p
     <h2>Demandez à Elyon</h2>
     <p>Posez une question sur RISMA, Accor, Marriott ou sur nos méthodes : l’assistant répond à partir des données de nos dossiers, et seulement d’elles. Il signale ce qu’il ne sait pas.</p>
     <div class="sugg" id="ia-s"></div>
-    <p class="small mut">Réponses calculées à partir des données publiées du site : chiffres, seuils, risques, budgets, calendriers. Un assistant génératif est disponible si vous indiquez une clé d’API — la clé reste dans votre navigateur. Ces réponses ne constituent ni un conseil en investissement ni une opinion d’audit.</p>
-    <div class="iac"><button type="button" class="chip" id="ia-oug" aria-expanded="false" aria-controls="ia-pan">⚙ Source des réponses : <b id="ia-src">locale</b></button>
-      <div id="ia-pan" class="iapo" hidden>
-        <label for="ia-prov">Source<select id="ia-prov"><option value="local">Locale — sans clé, fonctionne hors ligne</option><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI ou compatible</option></select></label>
-        <label for="ia-mod">Modèle<input id="ia-mod" type="text" placeholder="claude-sonnet-4-5" autocomplete="off" spellcheck="false"></label>
-        <label for="ia-key">Clé d’API<input id="ia-key" type="password" placeholder="collez la clé, jamais transmise au site" autocomplete="off" spellcheck="false"></label>
-        <label for="ia-url">Point d’accès, facultatif<input id="ia-url" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false"></label>
-        <div class="dlr"><button type="button" class="btn" id="ia-sav">Enregistrer</button> <button type="button" class="dl" id="ia-rst">Revenir au local</button></div>
-        <p class="small mut" id="ia-et">Avec une clé, vos questions sont envoyées directement au fournisseur choisi depuis ce navigateur, sans transiter par GitHub Pages.</p>
-      </div>
-    </div>
+    <p class="small mut">Réponses calculées à partir des données publiées du site : chiffres, seuils, risques, budgets, calendriers et équipes des trois dossiers. Rien n’est envoyé ailleurs. Ces réponses ne constituent ni un conseil en investissement ni une opinion d’audit.</p>
   </div>
   <div class="chat"><div class="msgs" id="ia-m" aria-live="polite"><div class="msg a">Bonjour. Je connais les chiffres 2021-2025, les seuils, les risques, les budgets et les calendriers des trois dossiers. Que voulez-vous savoir ?</div></div>
     <form class="cin" id="ia-f"><label for="ia-q" class="small" style="position:absolute;left:-9999px">Votre question</label><textarea id="ia-q" rows="1" placeholder="Ex. Pourquoi le seuil de Marriott est-il plus faible en % du CA ?"></textarea><button type="submit" class="btn" id="ia-b">Envoyer</button></form></div>
@@ -1599,38 +1584,20 @@ function lab(v){v.appendChild(document.getElementById("t-lab").content.cloneNode
  const add=(cls,t)=>{const d=document.createElement("div");d.className="msg "+cls;d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d};
  $("ia-f").addEventListener("submit",async e=>{e.preventDefault();if(ctl){ctl.abort();return}const t=q.value.trim();if(!t)return;
   add("u",t);turns.push({role:"user",content:t});while(turns.length>12)turns.splice(0,2);
-  q.value="";const out=add("a",iaCfg()&&iaCfg().key?"Réflexion…":"Consultation des dossiers…");
+  q.value="";const out=add("a","Consultation des dossiers…");
   ctl=new AbortController();btn.textContent="Arrêter";
   const ecrire=(el,txt)=>new Promise(ok=>{let i=0;const pas=Math.max(3,Math.ceil(txt.length/90));
-   const t2=setInterval(()=>{i+=pas;el.textContent=txt.slice(0,i);box.scrollTop=box.scrollHeight;
+   const t2=setInterval(()=>{if(ctl&&ctl.signal.aborted){clearInterval(t2);el.textContent=txt;return ok()}
+    i+=pas;el.textContent=txt.slice(0,i);box.scrollTop=box.scrollHeight;
     if(i>=txt.length){clearInterval(t2);el.textContent=txt;ok()}},24)});
   try{const r=await iaGenerer(t,turns.slice(0,-1),ctl.signal);
    if(r.local)await ecrire(out,r.text);else out.textContent=r.text;
    box.scrollTop=box.scrollHeight;turns.push({role:"assistant",content:r.text});
    if(r.local&&!out.textContent)out.textContent=r.text}
   catch(err){const c=err&&err.code;turns.pop();if(c==="AbortError"||(err&&err.name==="AbortError")){out.textContent="Question interrompue."}
-   else{out.textContent=(err&&err.text)||"";add("a",c==="api"?"La réponse générative a été refusée : vérifiez la clé et le modèle dans « Source des réponses ».":"La réponse n’a pas pu aboutir. Vérifiez votre connexion, ou repassez en source locale.")}
+   else{out.textContent=(err&&err.text)||"";add("a","La réponse n’a pas pu aboutir. Réessayez ou reformulez votre question.")}
    if(!out.textContent)out.remove()}
   finally{ctl=null;btn.textContent="Envoyer"}});
- /* réglages de l'assistant */
- const cf=iaCfg()||{provider:"local",model:"",url:""};
- $("ia-prov").value=cf.provider||"local";$("ia-mod").value=cf.model||"";$("ia-url").value=cf.url||"";
- $("ia-src").textContent=iaNom();
- $("ia-oug").addEventListener("click",()=>{const o=$("ia-pan").hidden;$("ia-pan").hidden=!o;
-  $("ia-oug").setAttribute("aria-expanded",o?"true":"false")});
- $("ia-prov").addEventListener("change",e=>{const v=e.target.value;
-  $("ia-mod").value=v==="anthropic"?"claude-sonnet-4-5":v==="openai"?"gpt-4o-mini":""});
- $("ia-sav").addEventListener("click",()=>{const p=$("ia-prov").value,et=$("ia-et");
-  if(p==="local"){iaSet(null);$("ia-src").textContent="locale";
-   et.textContent="Assistant local : réponses calculées sur les données publiées du site, sans envoi réseau.";return}
-  const kk=$("ia-key").value.trim();
-  if(!kk){et.textContent="Indiquez une clé d’API, ou choisissez la source « Locale ».";return}
-  iaSet({provider:p,model:$("ia-mod").value.trim(),key:kk,url:$("ia-url").value.trim()});
-  $("ia-key").value="";$("ia-src").textContent=iaNom();
-  et.textContent="Clé enregistrée dans ce navigateur. Les questions sont envoyées au fournisseur choisi."});
- $("ia-rst").addEventListener("click",()=>{iaSet(null);$("ia-prov").value="local";$("ia-mod").value="";
-  $("ia-key").value="";$("ia-url").value="";$("ia-src").textContent="locale";
-  $("ia-et").textContent="Retour à la source locale."});
  q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("ia-f").requestSubmit()}});
  /* stress test */
  let sk="risma";const PS=[["Crise de type 2020",-50,-15],["Ralentissement",-10,-2],["Statu quo",0,0],["Croissance",15,1]];
