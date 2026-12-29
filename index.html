@@ -384,7 +384,7 @@ a.card:hover{border-color:var(--gold)}
 .upd time{font-size:13.5px;color:var(--gold2);font-weight:600}
 </style>
 <section class="band" id="actualites"><div class="in two">
-  <div><h2>Dernières mises à jour</h2><p class="mut">Le journal des dossiers du cabinet. Chaque mise à jour est reportée dans les documents téléchargeables.</p><p><a class="btn" href=https://khaliltaous1-cloud.github.io/testy/EAA-INST-01_Plaquette_Presentation_Elyon.docx
+  <div><h2>Dernières mises à jour</h2><p class="mut">Le journal des dossiers du cabinet. Chaque mise à jour est reportée dans les documents téléchargeables.</p><p><a class="btn" href="fichiers/institutionnel/EAA-INST-01_Plaquette_Presentation_Elyon.docx" download>Plaquette du cabinet · DOCX ↓</a> <a class="btn o" style="color:var(--ink)" href="#documents">Voir tous les documents</a></p></div>
   <div class="upd" id="upd"></div>
 </div></section>
 <section class="band alt" id="ressources"><div class="in">
@@ -495,6 +495,8 @@ details p{margin:10px 0 0}
 .docs li em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--mut);flex:none}
 .dli{margin-left:auto;flex:none;min-height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--gold2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .dli:hover{border-color:var(--gold)}
+a.dl,a.dli{text-decoration:none}
+a.dli{display:inline-flex;align-items:center}
 .docs li{align-items:center}
 .big{font-size:clamp(28px,3.6vw,40px);font-weight:600;line-height:1.1;color:var(--gold2)}
 </style>
@@ -796,6 +798,11 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1p
 
 <style>
 .lab h2{font-size:clamp(26px,3vw,34px)}
+.iac{margin-top:14px;display:grid;gap:10px}
+.iapo{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.iapo label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.iapo input,.iapo select{min-height:42px;font:inherit;font-size:15.5px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.iapo .dlr{margin:2px 0 0}
 .lnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .lnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #3c5c7c;color:#fff;text-decoration:none}
 .lnav a:hover{border-color:var(--gold)}
@@ -844,7 +851,17 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1p
     <h2>Demandez à Elyon</h2>
     <p>Posez une question sur RISMA, Accor, Marriott ou sur nos méthodes : l’assistant répond à partir des données de nos dossiers, et seulement d’elles. Il signale ce qu’il ne sait pas.</p>
     <div class="sugg" id="ia-s"></div>
-    <p class="small mut">Réponses générées par Claude, à vérifier dans les documents du dossier ; elles ne constituent ni un conseil en investissement ni une opinion d’audit. Chaque question utilise votre propre compte Claude, qui vous demande d’abord votre accord.</p>
+    <p class="small mut">Réponses calculées à partir des données publiées du site : chiffres, seuils, risques, budgets, calendriers. Un assistant génératif est disponible si vous indiquez une clé d’API — la clé reste dans votre navigateur. Ces réponses ne constituent ni un conseil en investissement ni une opinion d’audit.</p>
+    <div class="iac"><button type="button" class="chip" id="ia-oug" aria-expanded="false" aria-controls="ia-pan">⚙ Source des réponses : <b id="ia-src">locale</b></button>
+      <div id="ia-pan" class="iapo" hidden>
+        <label for="ia-prov">Source<select id="ia-prov"><option value="local">Locale — sans clé, fonctionne hors ligne</option><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI ou compatible</option></select></label>
+        <label for="ia-mod">Modèle<input id="ia-mod" type="text" placeholder="claude-sonnet-4-5" autocomplete="off" spellcheck="false"></label>
+        <label for="ia-key">Clé d’API<input id="ia-key" type="password" placeholder="collez la clé, jamais transmise au site" autocomplete="off" spellcheck="false"></label>
+        <label for="ia-url">Point d’accès, facultatif<input id="ia-url" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false"></label>
+        <div class="dlr"><button type="button" class="btn" id="ia-sav">Enregistrer</button> <button type="button" class="dl" id="ia-rst">Revenir au local</button></div>
+        <p class="small mut" id="ia-et">Avec une clé, vos questions sont envoyées directement au fournisseur choisi depuis ce navigateur, sans transiter par GitHub Pages.</p>
+      </div>
+    </div>
   </div>
   <div class="chat"><div class="msgs" id="ia-m" aria-live="polite"><div class="msg a">Bonjour. Je connais les chiffres 2021-2025, les seuils, les risques, les budgets et les calendriers des trois dossiers. Que voulez-vous savoir ?</div></div>
     <form class="cin" id="ia-f"><label for="ia-q" class="small" style="position:absolute;left:-9999px">Votre question</label><textarea id="ia-q" rows="1" placeholder="Ex. Pourquoi le seuil de Marriott est-il plus faible en % du CA ?"></textarea><button type="submit" class="btn" id="ia-b">Envoyer</button></form></div>
@@ -1255,25 +1272,20 @@ function etude(v,k){
   close();if(open)html+="</details>";F("plan").innerHTML=html;
   const b=F("pall");b.addEventListener("click",()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.textContent=on?"Tout replier":"Tout déplier";F("plan").querySelectorAll("details").forEach(d=>d.open=on)})}
  F("h-docs").textContent=`Le dossier complet : 24 documents (${c.ref}-01 à 24)`;
- F("docs").innerHTML=PH.map(([t,ids])=>`<div><h3>${t}</h3><ol>${ids.map(i=>{const f=fileOf(k,i);return `<li><span>${i}</span><span>${c.d[i]||DOCS_BASE[i]}</span>${f?`<button type="button" class="dli" data-dl="${k}/${f[0]}" aria-label="Télécharger ${c.d[i]||DOCS_BASE[i]}">${XL.includes(i)?"XLSX":"DOCX"} ↓</button>`:""}</li>`}).join("")}</ol></div>`).join("")+`<div style="grid-column:1/-1" class="dlr">${dlBtn("archives",`Dossier_${k==="risma"?"RISMA":c.court}_Elyon.zip`,"Télécharger le dossier complet","p")}<a class="dl" href="#documents">Bibliothèque de documents</a></div>`;
+ F("docs").innerHTML=PH.map(([t,ids])=>`<div><h3>${t}</h3><ol>${ids.map(i=>{const f=fileOf(k,i);return `<li><span>${i}</span><span>${c.d[i]||DOCS_BASE[i]}</span>${f?`<a class="dli" href="${dlHref(k,f[0])}" download="${f[0]}" aria-label="Télécharger ${c.d[i]||DOCS_BASE[i]}">${XL.includes(i)?"XLSX":"DOCX"} ↓</a>`:""}</li>`}).join("")}</ol></div>`).join("")+`<div style="grid-column:1/-1" class="dlr">${dlBtn("archives",`Dossier_${k==="risma"?"RISMA":c.court}_Elyon.zip`,"Télécharger le dossier complet","p")}<a class="dl" href="#documents">Bibliothèque de documents</a></div>`;
 }
 
 /* ---- Fichiers et téléchargements ---- */
-const ASSET={"accor/01_Diagnostic_Audit_Acceptation_Accor.docx": "42d41586155053df7fafef0cdf6c6782", "accor/02_Lettre_de_Proposition_Accor.docx": "5ab254f4ba69ade8cc360b7f5c22b203", "accor/03_Prise_de_Connaissance_Generale_Accor.docx": "42afad88b28c7afc08f8138d6d16533c", "accor/04_Seuil_de_Signification_Accor.xlsx": "c87ec9e5538882e1539ee23738e79047", "accor/05_Risque_Audit_Accor.xlsx": "e39bc79e63256416db91f17b058c8670", "accor/06_Note_Orientation_Generale_Accor.docx": "a211203e83ccb28635adf41b5a56dc05", "accor/07_Budget_Detaille_Accor.xlsx": "7ed0ca39e7f30a2985f20c52a84ba890", "accor/08_Lettre_de_Mission_Accor.docx": "00dca56c5d9dc34dedcbe22979ea2709", "accor/09_Planification_Accor.xlsx": "66806e1e28709c31706e7d8268927f39", "accor/10_Plan_de_Mission_Accor.docx": "b8c224e2a0313732c54f414495f9a047", "accor/11_Declarations_Independance_Accor.docx": "9282b9824aa8a0c2dcba55af0cb535f6", "accor/12_Risques_Specifiques_Fraude_Accor.docx": "228240e344134bf4970cc9dce861b62a", "accor/13_Lettre_Commissaires_aux_Comptes_Accor.docx": "1baecc55ab85bf2fbcfd6deffed9cb87", "accor/14_Controle_Interne_Accor.xlsx": "9eca0cda4d5d5b3207f3b945c1c528a1", "accor/15_Programme_Controle_Comptes_Accor.xlsx": "133a4df9b672b4fd2aef5b493ccec1fb", "accor/16_Instructions_Composantes_Confirmations_Accor.docx": "18ac51b8b284ba9cbd82908b0df3d663", "accor/17_Lettre_de_Recommandations_Accor.docx": "c4b007efaaee73887b672860d834e513", "accor/18_Lettre_Affirmation_Accor.docx": "13da151c87079c057933d650b103bb6a", "accor/19_Note_de_Synthese_Accor.docx": "4ed8bec85700185125834f0e6deaddc3", "accor/20_Projet_Rapport_Audit_Accor.docx": "f1f6fdf1b4f31966a4b28dd0e1b54f04", "accor/21_Finalisation_Revue_Qualite_Accor.xlsx": "1dd07f52dcbec5170c3c6aee5e7cf146", "accor/22_Fondements_Theoriques_Accor.docx": "ec0523f52088d32921883aef96dab9c7", "accor/23_Rapport_ISRS4400_Conventions_Accor.docx": "efb21f5c39579d5975afaec9e3fafb4d", "accor/24_Modeles_Rapports_Commissaires_aux_Comptes_Accor.docx": "836a7f8e276d25200a8c1b65f299df3c", "archives/Documents_Juridiques_Elyon.zip": "c72b535aa3b24a305ee1eae56e6898e1", "archives/Dossier_Accor_Elyon.zip": "78c7de0248c28faaf10da9aae41ba97d", "archives/Dossier_Marriott_Elyon.zip": "f9c5894938918a8ca90d4384c258a8ed", "archives/Dossier_RISMA_Elyon.zip": "c6792e2930672b730f2ca3ad2df3bb53", "archives/Etude_Comparative_Elyon.zip": "07647f41b73f76860d51d39e47210edb", "cabinet/PV_Constitution_Elyon_Audit_Advisory.docx": "b19fdea43dbfbbc0f401f19219e70f7f", "cabinet/Statuts_Elyon_Audit_Advisory.docx": "c0ee7cd29fc020d08fb4ca9848305df3", "comparatif/01_Etude_Comparative_RISMA_Accor_Marriott.xlsx": "42b10441d5dd93326c55b581d7ca61b6", "comparatif/02_Rapport_Comparatif_RISMA_Accor_Marriott.docx": "9329d664374cc84721fcabef6ff736bd", "marriott/01_Diagnostic_Audit_Acceptation_Marriott.docx": "c0822de5eab36e5cf5e775d4454caabf", "marriott/02_Lettre_de_Proposition_Marriott.docx": "9b7c0a0b282750c586344b464576b500", "marriott/03_Prise_de_Connaissance_Generale_Marriott.docx": "aaf73861f317d1106edfb70b9c932530", "marriott/04_Seuil_de_Signification_Marriott.xlsx": "2d75f9460acae05ff56764c9be5bf424", "marriott/05_Risque_Audit_Marriott.xlsx": "05702c0384ecf332b012a4790ee89896", "marriott/06_Note_Orientation_Generale_Marriott.docx": "5b9bd0ce42216b0ca223231b1fbe2cc7", "marriott/07_Budget_Detaille_Marriott.xlsx": "11765d878f5dc24d9106f9aa257a424e", "marriott/08_Lettre_de_Mission_Marriott.docx": "e53df29ae90e6a022aca7f5a1d19dd99", "marriott/09_Planification_Marriott.xlsx": "aac331217385d43246cc95151640d925", "marriott/10_Plan_de_Mission_Marriott.docx": "c18eee45a0dfbca7cbca992e4d5ad53e", "marriott/11_Declarations_Independance_Marriott.docx": "80424cd3c28dba3adc1ed55fa5297a88", "marriott/12_Risques_Specifiques_Fraude_Marriott.docx": "2d5c80b60b79e9debc8b7f3c0497c34e", "marriott/13_Lettre_Auditeur_Legal_Marriott.docx": "304ff3964c99a3a2d9c775ad891bc58c", "marriott/14_Controle_Interne_Marriott.xlsx": "c1b1a2117458c93ebda6a0d5fdfd9a4b", "marriott/15_Programme_Controle_Comptes_Marriott.xlsx": "fdcd81119a8843823308266cde1f2ff2", "marriott/16_Instructions_Composantes_Confirmations_Marriott.docx": "0f632c07e7ffbfc10245cb4940f3b0c1", "marriott/17_Lettre_de_Recommandations_Marriott.docx": "d771e879eb19b0d1eb2d03a889611409", "marriott/18_Lettre_Affirmation_Marriott.docx": "dfaa0784946d8bd61384ba6ffcde10da", "marriott/19_Note_de_Synthese_Marriott.docx": "7f680c548e34cb4ef806311c07f8ffe4", "marriott/20_Projet_Rapport_Audit_Marriott.docx": "ee9d3f767aa0890bb274186a2fd3fd57", "marriott/21_Finalisation_Revue_Qualite_Marriott.xlsx": "0aff060197dacda79b287bd4e4d1aafc", "marriott/22_Fondements_Theoriques_Marriott.docx": "92d3b7c6b78c4ebcd003b769c82d99f7", "marriott/23_Rapport_ISRS4400_Parties_Liees_Marriott.docx": "8a48f7b1bb45fbe174288391f257e6e3", "marriott/24_Modeles_Rapports_Auditeur_Legal_Marriott.docx": "26a7ae0037647b0669da1badf3ba76c6", "risma/01_Diagnostic_Audit_Acceptation_Risma.docx": "789030621bcab2aeb12e44ad3ce83d86", "risma/02_Lettre_de_Proposition_Risma.docx": "4aed45fec4bb3673d3248578dcfcd832", "risma/03_Prise_de_Connaissance_Generale_Risma.docx": "d0e99a3e332c18687dd3b53700802ab8", "risma/04_Seuil_de_Signification_Risma.xlsx": "6e9f98148cb3d996f9ee62d92e6f1087", "risma/05_Risque_Audit_Risma.xlsx": "29f34fde763b993ee5c6c030545f299d", "risma/06_Note_Orientation_Generale_Risma.docx": "2ececd2cb987b5401f636e18222de800", "risma/07_Budget_Detaille_Risma.xlsx": "a22585c91f028095f6a41a91e7df5f99", "risma/08_Lettre_de_Mission_Risma.docx": "36bc02b9dade97299322d95d3bcc7871", "risma/09_Planification_Risma.xlsx": "e49bed7d90af496698aaecdd0bbdc919", "risma/10_Plan_de_Mission_Risma.docx": "3ff980f445618642e1dd448284a005b3", "risma/11_Declarations_Independance_Risma.docx": "388ab4984152401d2e4121a6ee859746", "risma/12_Risques_Specifiques_Fraude_Risma.docx": "dfe10d1db517ad8df686f7ae14824031", "risma/13_Lettre_Commissaires_aux_Comptes_Risma.docx": "c055ea848d4f550e894655012f3b301e", "risma/14_Controle_Interne_Risma.xlsx": "3aaa17e403865b2daa210ba9ce42d068", "risma/15_Programme_Controle_Comptes_Risma.xlsx": "3ffdffaf91648ac02e7e4ac0990defce", "risma/16_Lettres_Confirmation_Directe_Risma.docx": "97f337aca3724ad6be5a25a02681f27b", "risma/17_Lettre_de_Recommandations_Risma.docx": "38e7963a0cb865b093404f451017185b", "risma/18_Lettre_Affirmation_Risma.docx": "d3e07e165560489fa2ea2aebf01e0397", "risma/19_Note_de_Synthese_Risma.docx": "dd884120c07af813502ac94d2fa586c7", "risma/20_Projet_Rapport_Audit_Risma.docx": "93d50b37407a449d344f64f41b0dcf0f", "risma/21_Finalisation_Revue_Qualite_Risma.xlsx": "e65543585fe7c6c8a28a28278173ef57", "risma/22_Fondements_Theoriques_Risma.docx": "ebb2b0b80ff2c59e15db41529059d71d", "risma/23_Rapport_ISRS4400_Conventions_Risma.docx": "20b743832f0794c72d31d501844f4261", "risma/24_Modeles_Rapports_Commissaire_aux_Comptes_Risma.docx": "35ac10019e40c6ce4edd25c1419f6004", "institutionnel/EAA-INST-01_Plaquette_Presentation_Elyon.docx": "a7c5f48961d6a1d1632d602bcae3c376", "institutionnel/EAA-INST-02_Rapport_Transparence_2026_Elyon.docx": "f9400d9df307091971a71b82f301f404", "institutionnel/EAA-INST-03_Charte_Deontologie_Independance_Elyon.docx": "4f50e7d24f7725521fc02734c81bbc4f", "institutionnel/EAA-INST-04_Manuel_Methodologie_Audit_Elyon.docx": "7830eab22882a3939e9c222010bcfe01", "institutionnel/EAA-INST-05_Organigramme_Fiches_Fonctions_Elyon.docx": "c372d0cc3c2673c48fefbc5ba0aad268", "archives/Documents_Institutionnels_Elyon.zip": "8a6c507cf140822eeb541830d12f52c2"};
-const MAN={"accor": [["01_Diagnostic_Audit_Acceptation_Accor.docx", 34836], ["02_Lettre_de_Proposition_Accor.docx", 33593], ["03_Prise_de_Connaissance_Generale_Accor.docx", 35499], ["04_Seuil_de_Signification_Accor.xlsx", 100256], ["05_Risque_Audit_Accor.xlsx", 96836], ["06_Note_Orientation_Generale_Accor.docx", 33053], ["07_Budget_Detaille_Accor.xlsx", 101005], ["08_Lettre_de_Mission_Accor.docx", 34614], ["09_Planification_Accor.xlsx", 168579], ["10_Plan_de_Mission_Accor.docx", 36687], ["11_Declarations_Independance_Accor.docx", 32209], ["12_Risques_Specifiques_Fraude_Accor.docx", 32643], ["13_Lettre_Commissaires_aux_Comptes_Accor.docx", 31450], ["14_Controle_Interne_Accor.xlsx", 123776], ["15_Programme_Controle_Comptes_Accor.xlsx", 127287], ["16_Instructions_Composantes_Confirmations_Accor.docx", 32941], ["17_Lettre_de_Recommandations_Accor.docx", 32360], ["18_Lettre_Affirmation_Accor.docx", 31401], ["19_Note_de_Synthese_Accor.docx", 31618], ["20_Projet_Rapport_Audit_Accor.docx", 31982], ["21_Finalisation_Revue_Qualite_Accor.xlsx", 74549], ["22_Fondements_Theoriques_Accor.docx", 33002], ["23_Rapport_ISRS4400_Conventions_Accor.docx", 31580], ["24_Modeles_Rapports_Commissaires_aux_Comptes_Accor.docx", 32706]], "archives": [["Documents_Institutionnels_Elyon.zip", 155526], ["Documents_Juridiques_Elyon.zip", 65900], ["Dossier_Accor_Elyon.zip", 855409], ["Dossier_Marriott_Elyon.zip", 847167], ["Dossier_RISMA_Elyon.zip", 867224], ["Etude_Comparative_Elyon.zip", 85845]], "cabinet": [["PV_Constitution_Elyon_Audit_Advisory.docx", 32793], ["Statuts_Elyon_Audit_Advisory.docx", 35291]], "comparatif": [["01_Etude_Comparative_RISMA_Accor_Marriott.xlsx", 125056], ["02_Rapport_Comparatif_RISMA_Accor_Marriott.docx", 38405]], "marriott": [["01_Diagnostic_Audit_Acceptation_Marriott.docx", 34150], ["02_Lettre_de_Proposition_Marriott.docx", 33570], ["03_Prise_de_Connaissance_Generale_Marriott.docx", 34661], ["04_Seuil_de_Signification_Marriott.xlsx", 99784], ["05_Risque_Audit_Marriott.xlsx", 96770], ["06_Note_Orientation_Generale_Marriott.docx", 32835], ["07_Budget_Detaille_Marriott.xlsx", 101130], ["08_Lettre_de_Mission_Marriott.docx", 34163], ["09_Planification_Marriott.xlsx", 168585], ["10_Plan_de_Mission_Marriott.docx", 36065], ["11_Declarations_Independance_Marriott.docx", 31810], ["12_Risques_Specifiques_Fraude_Marriott.docx", 32230], ["13_Lettre_Auditeur_Legal_Marriott.docx", 31185], ["14_Controle_Interne_Marriott.xlsx", 123634], ["15_Programme_Controle_Comptes_Marriott.xlsx", 126715], ["16_Instructions_Composantes_Confirmations_Marriott.docx", 32635], ["17_Lettre_de_Recommandations_Marriott.docx", 32156], ["18_Lettre_Affirmation_Marriott.docx", 31019], ["19_Note_de_Synthese_Marriott.docx", 31488], ["20_Projet_Rapport_Audit_Marriott.docx", 31820], ["21_Finalisation_Revue_Qualite_Marriott.xlsx", 74566], ["22_Fondements_Theoriques_Marriott.docx", 32460], ["23_Rapport_ISRS4400_Parties_Liees_Marriott.docx", 31178], ["24_Modeles_Rapports_Auditeur_Legal_Marriott.docx", 31650]], "risma": [["01_Diagnostic_Audit_Acceptation_Risma.docx", 34360], ["02_Lettre_de_Proposition_Risma.docx", 33246], ["03_Prise_de_Connaissance_Generale_Risma.docx", 38161], ["04_Seuil_de_Signification_Risma.xlsx", 100094], ["05_Risque_Audit_Risma.xlsx", 96465], ["06_Note_Orientation_Generale_Risma.docx", 35786], ["07_Budget_Detaille_Risma.xlsx", 99973], ["08_Lettre_de_Mission_Risma.docx", 34430], ["09_Planification_Risma.xlsx", 167012], ["10_Plan_de_Mission_Risma.docx", 37267], ["11_Declarations_Independance_Risma.docx", 32980], ["12_Risques_Specifiques_Fraude_Risma.docx", 33848], ["13_Lettre_Commissaires_aux_Comptes_Risma.docx", 31786], ["14_Controle_Interne_Risma.xlsx", 122297], ["15_Programme_Controle_Comptes_Risma.xlsx", 126882], ["16_Lettres_Confirmation_Directe_Risma.docx", 32696], ["17_Lettre_de_Recommandations_Risma.docx", 32333], ["18_Lettre_Affirmation_Risma.docx", 31662], ["19_Note_de_Synthese_Risma.docx", 32957], ["20_Projet_Rapport_Audit_Risma.docx", 32981], ["21_Finalisation_Revue_Qualite_Risma.xlsx", 74441], ["22_Fondements_Theoriques_Risma.docx", 36756], ["23_Rapport_ISRS4400_Conventions_Risma.docx", 33314], ["24_Modeles_Rapports_Commissaire_aux_Comptes_Risma.docx", 33924]], "institutionnel": [["EAA-INST-01_Plaquette_Presentation_Elyon.docx", 32486], ["EAA-INST-02_Rapport_Transparence_2026_Elyon.docx", 32937], ["EAA-INST-03_Charte_Deontologie_Independance_Elyon.docx", 31495], ["EAA-INST-04_Manuel_Methodologie_Audit_Elyon.docx", 32304], ["EAA-INST-05_Organigramme_Fiches_Fonctions_Elyon.docx", 31700]]};
+const MAN={"accor": [["01_Diagnostic_Audit_Acceptation_Accor.docx", 42820], ["02_Lettre_de_Proposition_Accor.docx", 41290], ["03_Prise_de_Connaissance_Generale_Accor.docx", 41708], ["04_Seuil_de_Signification_Accor.xlsx", 8031], ["05_Risque_Audit_Accor.xlsx", 8340], ["06_Note_Orientation_Generale_Accor.docx", 40930], ["07_Budget_Detaille_Accor.xlsx", 6791], ["08_Lettre_de_Mission_Accor.docx", 40944], ["09_Planification_Accor.xlsx", 7944], ["10_Plan_de_Mission_Accor.docx", 44159], ["11_Declarations_Independance_Accor.docx", 40929], ["12_Risques_Specifiques_Fraude_Accor.docx", 41320], ["13_Lettre_Commissaires_aux_Comptes_Accor.docx", 40969], ["14_Controle_Interne_Accor.xlsx", 10223], ["15_Programme_Controle_Comptes_Accor.xlsx", 9048], ["16_Instructions_Composantes_Confirmations_Accor.docx", 40594], ["17_Lettre_de_Recommandations_Accor.docx", 40834], ["18_Lettre_Affirmation_Accor.docx", 41024], ["19_Note_de_Synthese_Accor.docx", 41190], ["20_Projet_Rapport_Audit_Accor.docx", 41193], ["21_Finalisation_Revue_Qualite_Accor.xlsx", 7918], ["22_Fondements_Theoriques_Accor.docx", 41507], ["23_Rapport_ISRS4400_Conventions_Accor.docx", 40713], ["24_Modeles_Rapports_Commissaires_aux_Comptes_Accor.docx", 40607]], "archives": [["Documents_Institutionnels_Elyon.zip", 155814], ["Documents_Juridiques_Elyon.zip", 65999], ["Dossier_Accor_Elyon.zip", 715699], ["Dossier_Marriott_Elyon.zip", 715714], ["Dossier_RISMA_Elyon.zip", 715862], ["Etude_Comparative_Elyon.zip", 52021]], "cabinet": [["PV_Constitution_Elyon_Audit_Advisory.docx", 32793], ["Statuts_Elyon_Audit_Advisory.docx", 35291]], "comparatif": [["01_Etude_Comparative_RISMA_Accor_Marriott.xlsx", 9476], ["02_Rapport_Comparatif_RISMA_Accor_Marriott.docx", 45515]], "marriott": [["01_Diagnostic_Audit_Acceptation_Marriott.docx", 42911], ["02_Lettre_de_Proposition_Marriott.docx", 41312], ["03_Prise_de_Connaissance_Generale_Marriott.docx", 41600], ["04_Seuil_de_Signification_Marriott.xlsx", 8063], ["05_Risque_Audit_Marriott.xlsx", 8363], ["06_Note_Orientation_Generale_Marriott.docx", 40976], ["07_Budget_Detaille_Marriott.xlsx", 6798], ["08_Lettre_de_Mission_Marriott.docx", 40971], ["09_Planification_Marriott.xlsx", 7909], ["10_Plan_de_Mission_Marriott.docx", 43510], ["11_Declarations_Independance_Marriott.docx", 40897], ["12_Risques_Specifiques_Fraude_Marriott.docx", 41360], ["13_Lettre_Auditeur_Legal_Marriott.docx", 40957], ["14_Controle_Interne_Marriott.xlsx", 10226], ["15_Programme_Controle_Comptes_Marriott.xlsx", 9085], ["16_Instructions_Composantes_Confirmations_Marriott.docx", 40603], ["17_Lettre_de_Recommandations_Marriott.docx", 40857], ["18_Lettre_Affirmation_Marriott.docx", 41051], ["19_Note_de_Synthese_Marriott.docx", 41218], ["20_Projet_Rapport_Audit_Marriott.docx", 41376], ["21_Finalisation_Revue_Qualite_Marriott.xlsx", 7941], ["22_Fondements_Theoriques_Marriott.docx", 41532], ["23_Rapport_ISRS4400_Parties_Liees_Marriott.docx", 40717], ["24_Modeles_Rapports_Auditeur_Legal_Marriott.docx", 40598]], "risma": [["01_Diagnostic_Audit_Acceptation_Risma.docx", 42830], ["02_Lettre_de_Proposition_Risma.docx", 41289], ["03_Prise_de_Connaissance_Generale_Risma.docx", 41566], ["04_Seuil_de_Signification_Risma.xlsx", 8072], ["05_Risque_Audit_Risma.xlsx", 8324], ["06_Note_Orientation_Generale_Risma.docx", 40826], ["07_Budget_Detaille_Risma.xlsx", 6757], ["08_Lettre_de_Mission_Risma.docx", 40909], ["09_Planification_Risma.xlsx", 7947], ["10_Plan_de_Mission_Risma.docx", 44858], ["11_Declarations_Independance_Risma.docx", 40893], ["12_Risques_Specifiques_Fraude_Risma.docx", 41336], ["13_Lettre_Commissaires_aux_Comptes_Risma.docx", 40992], ["14_Controle_Interne_Risma.xlsx", 10220], ["15_Programme_Controle_Comptes_Risma.xlsx", 9049], ["16_Lettres_Confirmation_Directe_Risma.docx", 40551], ["17_Lettre_de_Recommandations_Risma.docx", 40841], ["18_Lettre_Affirmation_Risma.docx", 41031], ["19_Note_de_Synthese_Risma.docx", 41087], ["20_Projet_Rapport_Audit_Risma.docx", 41203], ["21_Finalisation_Revue_Qualite_Risma.xlsx", 7828], ["22_Fondements_Theoriques_Risma.docx", 41515], ["23_Rapport_ISRS4400_Conventions_Risma.docx", 40716], ["24_Modeles_Rapports_Commissaire_aux_Comptes_Risma.docx", 40623]], "institutionnel": [["EAA-INST-01_Plaquette_Presentation_Elyon.docx", 32486], ["EAA-INST-02_Rapport_Transparence_2026_Elyon.docx", 32937], ["EAA-INST-03_Charte_Deontologie_Independance_Elyon.docx", 31495], ["EAA-INST-04_Manuel_Methodologie_Audit_Elyon.docx", 32304], ["EAA-INST-05_Organigramme_Fiches_Fonctions_Elyon.docx", 31700]]};
 const fsz=n=>n>1048576?fr(n/1048576,1)+" Mo":fr(Math.max(1,Math.round(n/1024)))+" Ko";
 const fileOf=(k,n)=>(MAN[k]||[]).find(x=>x[0].startsWith(n+"_"));
 const DTITLE={"01_Etude_Comparative_RISMA_Accor_Marriott.xlsx":"Étude comparative · données et ratios","02_Rapport_Comparatif_RISMA_Accor_Marriott.docx":"Étude comparative · rapport d’analyse","Statuts_Elyon_Audit_Advisory.docx":"Statuts d’Elyon Audit & Advisory","PV_Constitution_Elyon_Audit_Advisory.docx":"Procès-verbal de constitution","Dossier_RISMA_Elyon.zip":"Dossier complet RISMA (24 documents)","Dossier_Accor_Elyon.zip":"Dossier complet Accor (24 documents)","Dossier_Marriott_Elyon.zip":"Dossier complet Marriott (24 documents)","Etude_Comparative_Elyon.zip":"Étude comparative (2 documents)","Documents_Juridiques_Elyon.zip":"Documents juridiques du cabinet (2 documents)","Documents_Institutionnels_Elyon.zip":"Documents institutionnels du cabinet (5 documents)","EAA-INST-01_Plaquette_Presentation_Elyon.docx":"Plaquette de présentation du cabinet","EAA-INST-02_Rapport_Transparence_2026_Elyon.docx":"Rapport de transparence 2026","EAA-INST-03_Charte_Deontologie_Independance_Elyon.docx":"Charte de déontologie et d’indépendance","EAA-INST-04_Manuel_Methodologie_Audit_Elyon.docx":"Manuel de méthodologie d’audit","EAA-INST-05_Organigramme_Fiches_Fonctions_Elyon.docx":"Organigramme et fiches de fonctions"};
 const titleOf=(k,f)=>DTITLE[f]||(C[k]&&(C[k].d[f.slice(0,2)]||DOCS_BASE[f.slice(0,2)]))||f;
-const dlBtn=(k,f,lab,cls="")=>{const it=(MAN[k]||[]).find(x=>x[0]===f);return `<button type="button" class="dl ${cls}" data-dl="${k}/${f}">${lab} <small>${f.split(".").pop().toUpperCase()} · ${it?fsz(it[1]):""}</small></button>`};
-let DL;const dlP=(async()=>{try{DL=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){DL=null}return DL})();
+const FIC="fichiers/";const dlHref=(k,f)=>encodeURI(FIC+k+"/"+f);
+const dlBtn=(k,f,lab,cls="")=>{const it=(MAN[k]||[]).find(x=>x[0]===f);return `<a class="dl ${cls}" href="${dlHref(k,f)}" download="${f}">${lab} <small>${f.split(".").pop().toUpperCase()} · ${it?fsz(it[1]):""}</small></a>`};
+function telecharger(nom,contenu,mime="text/csv;charset=utf-8"){const b=contenu instanceof Blob?contenu:new Blob([String(contenu)],{type:mime});const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return nom}
 function toast(t){let m=document.getElementById("dlmsg");if(!m){m=document.createElement("div");m.id="dlmsg";m.setAttribute("role","status");document.body.appendChild(m)}m.textContent=t;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>m.hidden=true,4200)}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-dl]");if(!b)return;const path=b.dataset.dl,name=path.split("/").pop();
- const d=DL!==undefined?DL:await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),1500))]);
- if(!d){toast("Le téléchargement n’est pas disponible sur cet affichage : ouvrez le site dans Claude ou demandez le document au cabinet.");return}
- b.disabled=true;try{const id=ASSET[path];if(!id)throw{code:"fetch"};const r=await fetch("/_blob/"+id);if(!r.ok)throw{code:"fetch"};const blob=await r.blob();await d.save({filename:name,data:blob});toast("Document enregistré : "+name)}
- catch(err){const c=err&&err.code;toast(c==="declined"?"Téléchargement annulé.":c==="rate_limited"?"Un téléchargement est déjà en cours, réessayez dans un instant.":c==="host_unavailable"?"Cette application ne peut pas enregistrer de fichiers : ouvrez le site dans un navigateur.":"Le document n’a pas pu être téléchargé.")}
- finally{b.disabled=false}});
+
 
 /* ---- Page Mission ---- */
 const LIM={risma:["Agrégats 2021 et 2022 tirés du communiqué annuel 2022, ceux de 2023 à 2025 des publications déposées auprès de l’AMMC : à rapprocher des états de synthèse audités.","Deux référentiels : comptes sociaux (CGNC) et consolidés (IFRS).","2025 intègre CMG en cours d’exercice : comparabilité limitée avec 2024.","Données publiées par la société, pas encore auditées par le cabinet."],
@@ -1321,7 +1333,7 @@ function docs(v){
  const q0=(location.hash.split("?")[1]||"");
  const draw=()=>{$("df").innerHTML=G.map(([id,l])=>`<button type="button" class="chip" id="df-${id}" aria-pressed="${id===g}" data-g="${id}">${l}</button>`).join("");
   const q=$("dq").value.trim().toLowerCase();const rows=all.filter(d=>(g==="tous"||d.k===g)&&(!q||(d.t+" "+d.f+" "+d.k).toLowerCase().includes(q)));
-  $("dt").innerHTML=`<thead><tr><th>Réf.</th><th>Document</th><th>Dossier</th><th>Phase</th><th>Format</th><th></th></tr></thead><tbody>`+rows.map(d=>`<tr><td>${d.k==="institutionnel"?d.f.slice(0,11):d.n?(C[d.k]?C[d.k].ref+"-"+d.n:"EAA-COMP-"+d.n):"EAA-JUR"}</td><td><b>${esc(d.t)}</b></td><td>${C[d.k]?C[d.k].court:d.k==="comparatif"?"Comparatif":d.k==="institutionnel"?"Institutionnel":"Juridique"}</td><td>${C[d.k]?(d.ph||"—"):"Cabinet"}</td><td>${d.f.endsWith("xlsx")?"Excel":"Word"} · ${fsz(d.sz)}</td><td><button type="button" class="dl" data-dl="${d.k}/${d.f}">Télécharger</button></td></tr>`).join("")+"</tbody>";
+  $("dt").innerHTML=`<thead><tr><th>Réf.</th><th>Document</th><th>Dossier</th><th>Phase</th><th>Format</th><th></th></tr></thead><tbody>`+rows.map(d=>`<tr><td>${d.k==="institutionnel"?d.f.slice(0,11):d.n?(C[d.k]?C[d.k].ref+"-"+d.n:"EAA-COMP-"+d.n):"EAA-JUR"}</td><td><b>${esc(d.t)}</b></td><td>${C[d.k]?C[d.k].court:d.k==="comparatif"?"Comparatif":d.k==="institutionnel"?"Institutionnel":"Juridique"}</td><td>${C[d.k]?(d.ph||"—"):"Cabinet"}</td><td>${d.f.endsWith("xlsx")?"Excel":"Word"} · ${fsz(d.sz)}</td><td><a class="dl" href="${dlHref(d.k,d.f)}" download="${d.f}">Télécharger</a></td></tr>`).join("")+"</tbody>";
   $("dn").textContent=`${rows.length} document${rows.length>1?"s":""} affiché${rows.length>1?"s":""} sur ${all.length}.`};
  $("df").addEventListener("click",e=>{const b=e.target.closest("button");if(b){g=b.dataset.g;draw()}});$("dq").addEventListener("input",draw);draw();
  addEventListener("claude:export",e=>e.detail.setRows("#dt",all.map(d=>({"Document":d.t,"Dossier":d.k,"Fichier":d.f}))));
@@ -1384,7 +1396,7 @@ function marches(v){const $=id=>v.querySelector("#"+id);
  const sp=(vals,col)=>{const mx=Math.max(...vals),mn=Math.min(...vals,0);const pts=vals.map((x,i)=>`${i*(100/(vals.length-1))},${34-(x-mn)/(mx-mn||1)*30}`).join(" ");return `<svg class="spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
  $("tl").innerHTML=ORD.map(k=>`<div class="tile" id="tl-${k}"><h3><span>${C[k].nom}</span><span class="small nt">${C[k].dev}</span></h3><span class="small nt">Chiffre d’affaires <span id="ty-${k}"></span></span><div class="big2" id="tc-${k}"></div><span id="tg-${k}"></span>${sp(C[k].rows[0][1],k==="risma"?"#8fc0e8":COL[k])}<dl><dt>Résultat net</dt><dd id="tr-${k}"></dd><dt>Marge nette</dt><dd id="tm-${k}"></dd><dt>Rentabilité de l’actif</dt><dd id="ta-${k}"></dd><dt>Seuil de signification</dt><dd id="ts-${k}"></dd></dl></div>`).join("");
  $("rc").innerHTML=ORD.map(k=>`<div><span>${C[k].court}</span><div class="tr"><i id="rb-${k}" style="width:0;background:${k==="risma"?"#8fc0e8":COL[k]}"></i></div><b id="rv-${k}">100</b></div>`).join("");
- const show=()=>{$("yb").innerHTML=`<button type="button" class="pb" id="yplay">${timer?"❚❚ Pause":"▶ Rejouer 2021 → 2025"}</button>`+Y.map((y,i)=>`<button type="button" id="yb-${y}" data-i="${i}" aria-pressed="${i===yi}">${y}</button>`).join("");
+ const show=()=>{const yb=$("yb");if(!yb){if(timer){clearInterval(timer);timer=null}return}yb.innerHTML=`<button type="button" class="pb" id="yplay">${timer?"❚❚ Pause":"▶ Rejouer 2021 → 2025"}</button>`+Y.map((y,i)=>`<button type="button" id="yb-${y}" data-i="${i}" aria-pressed="${i===yi}">${y}</button>`).join("");
   const idx=ORD.map(k=>C[k].rows[0][1][yi]/C[k].rows[0][1][0]*100),mx=Math.max(330,...idx);
   ORD.forEach((k,j)=>{const c=C[k],ca=c.rows[0][1],rn=c.rows.find(r=>/^Résultat net/.test(r[0]))[1],ta=c.rows.find(r=>r[0]==="Total actif")[1];
    $("ty-"+k).textContent=Y[yi];odo($("tc-"+k),fr(ca[yi],c.dec));
@@ -1432,8 +1444,7 @@ function etats(v){v.appendChild(document.getElementById("t-etats").content.clone
   $("ef-s").innerHTML=`Source : ${EFSRC[efk]} États résumés repris des dossiers d’audit (réf. ${c.ref}-03 et 04), avant tout audit par le cabinet ; le détail complet figure dans les rapports annuels publiés.${efk==="risma"?' Voir la <a href="https://www.ammc.ma/fr/espace-emetteurs/liste-des-emetteurs/2814">fiche RISMA sur le site de l’AMMC</a>.':""}`;
   v._csv=()=>["Poste;"+Y.join(";"),...[...IS,...BS].map(([r])=>r[0]+";"+r[1].map(x=>String(x).replace(".",",")).join(";"))].join("\r\n")};
  $("ef-v").addEventListener("click",e=>{const b=e.target.closest("button");if(b){efv=b.dataset.v;build()}});
- $("ef-csv").addEventListener("click",async()=>{const d=DL!==undefined?DL:await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),1500))]);if(!d){toast("Le téléchargement n’est pas disponible sur cet affichage.");return}
-  try{await d.save({filename:`Etats_financiers_${C[efk].court}_2021_2025.csv`,data:"\ufeff"+v._csv()});toast("Fichier CSV enregistré.")}catch(err){toast(err&&err.code==="declined"?"Téléchargement annulé.":"Le fichier n’a pas pu être enregistré.")}});
+ $("ef-csv").addEventListener("click",()=>{try{telecharger(`Etats_financiers_${C[efk].court}_2021_2025.csv`,"\ufeff"+v._csv());toast("Fichier CSV téléchargé.")}catch(e){toast("Le fichier n’a pas pu être téléchargé.")}});
  build()}
 
 /* ---- Questionnaire ---- */
@@ -1447,24 +1458,26 @@ const QZ=[["Quel groupe a le plus fait croître son chiffre d’affaires entre 2
  ["Combien d’auditeurs des composantes le cabinet dirige-t-il pour Accor ?",["Aucun","Cinq","Six"],2,"Six zones : France, Europe, Moyen-Orient Afrique, Asie-Pacifique, Amériques et Ennismore."],
  ["Quel groupe affiche la meilleure rentabilité de l’actif en moyenne sur 2022-2025 ?",["RISMA","Accor","Marriott"],2,"Marriott tire environ 10 % de résultat net de son actif, grâce à son modèle « asset light »."],
  ["Qui est l’associée responsable de la mission Accor ?",["Imane Sabihi","Sara Merimi","Chaimae Lhamid"],1,"Sara Merimi dirige la mission Accor ; Imane Sabihi est réservée à la mission Marriott, concurrente."]];
-let QDB;const qdbP=(async()=>{try{if(!(window.claude&&window.claude.use))return null;const [db,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db||!u)return null;return{db,uid:await u.id()}}catch(e){return null}})().then(x=>QDB=x);
+/* Scores du questionnaire : conservés dans ce navigateur */
+const QK="elyon.quiz";
+const QDB={save:rec=>{try{const a=QDB.liste();a.push(rec);localStorage.setItem(QK,JSON.stringify(a.slice(-300)))}catch(e){}},
+ liste:()=>{try{return JSON.parse(localStorage.getItem(QK)||"[]").filter(r=>r&&Array.isArray(r.answers))}catch(e){return[]}}};
 function quiz(v){v.appendChild(document.getElementById("t-quiz").content.cloneNode(true));const $=id=>v.querySelector("#"+id);let done=false;
  const draw=()=>{done=false;$("qf").innerHTML=QZ.map((q,i)=>`<div class="qq"><fieldset><legend>${i+1}. ${q[0]}</legend>${q[1].map((o,j)=>`<label for="q${i}-${j}"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}">${o}</label>`).join("")}</fieldset><p class="ex" id="qx${i}" hidden></p></div>`).join("");$("q-sc").textContent="– / 10";$("q-msg").textContent="Répondez aux dix questions puis validez.";$("q-save").textContent=""};
  const ans=()=>QZ.map((_,i)=>{const r=v.querySelector(`input[name=q${i}]:checked`);return r?+r.value:null});
  $("q-go").addEventListener("click",async()=>{if(done)return;const a=ans();const miss=a.filter(x=>x==null).length;if(miss){$("q-msg").textContent=`Il reste ${miss} question${miss>1?"s":""} sans réponse.`;return}
   done=true;let sc=0;QZ.forEach((q,i)=>{const ok=a[i]===q[2];if(ok)sc++;v.querySelectorAll(`input[name=q${i}]`).forEach(inp=>{inp.disabled=true;const l=inp.parentElement;if(+inp.value===q[2])l.classList.add("ok");else if(+inp.value===a[i])l.classList.add("ko")});const x=$("qx"+i);x.hidden=false;x.innerHTML=`<b>${ok?"Bonne réponse.":"Réponse attendue : "+q[1][q[2]]+"."}</b> ${q[3]}`});
   $("q-sc").textContent=`${sc} / 10`;$("q-msg").textContent=sc>=9?"Niveau associé : bravo.":sc>=7?"Très bon niveau.":sc>=5?"Bonnes bases, à consolider.":"Parcourez nos études et retentez votre chance.";
-  const q=QDB!==undefined?QDB:await Promise.race([qdbP,new Promise(r=>setTimeout(()=>r(null),3000))]);
-  if(!q){$("q-save").textContent="Votre score s’affiche ici, mais vos réponses ne peuvent pas être enregistrées sur cet affichage.";return}
-  try{await q.db.doc("quiz/"+q.uid).set({score:sc,total:10,answers:a,name:($("q-name").value||"").trim().slice(0,60),at:Date.now()});$("q-save").textContent="Vos réponses ont été transmises au cabinet."}catch(e){$("q-save").textContent="Vos réponses n’ont pas pu être enregistrées."}});
+  try{QDB.save({score:sc,total:10,answers:a,name:($("q-name").value||"").trim().slice(0,60),at:Date.now()});
+   $("q-save").textContent="Vos réponses sont conservées dans ce navigateur et alimentent les statistiques locales.";stats()}
+  catch(e){$("q-save").textContent="Vos réponses n’ont pas pu être enregistrées dans ce navigateur."}});
  $("q-re").addEventListener("click",()=>{draw();window.scrollTo(0,v.querySelector("#qf").getBoundingClientRect().top+scrollY-160)});
  draw();
- (async()=>{const st=$("q-st");const t=setTimeout(()=>{if(st.isConnected&&st.dataset.ok!=="1")st.innerHTML=`<p class="small mut">Statistiques indisponibles sur cet affichage.</p>`},10000);
-  const q=await qdbP;if(!q){clearTimeout(t);st.innerHTML=`<p class="small mut">Statistiques indisponibles sur cet affichage.</p>`;return}
-  try{const un=q.db.collection("quiz").onSnapshot(snap=>{if(!st.isConnected){un&&un();return}clearTimeout(t);st.dataset.ok="1";const rows=snap.docs.map(d=>d.data()).filter(r=>r&&Array.isArray(r.answers));
+ const stats=()=>{const st=$("q-st");if(!st||!st.isConnected)return;const rows=QDB.liste();
    if(!rows.length){st.innerHTML=`<p class="small mut">Aucune participation pour l’instant : soyez le premier.</p>`;return}
    const avg=rows.reduce((s,r)=>s+(+r.score||0),0)/rows.length;
-   st.innerHTML=`<p><b>${fr(rows.length)}</b> participant${rows.length>1?"s":""} · score moyen <b>${fr(avg,1)} / 10</b></p>`+QZ.map((qq,i)=>{const ok=rows.filter(r=>r.answers[i]===qq[2]).length/rows.length;return `<div class="stat"><span>Question ${i+1}</span><div class="tr"><i style="width:${ok*100}%"></i></div><b>${pct(ok,0)}</b></div>`}).join("")+`<p class="small mut">Part de bonnes réponses par question.</p>`},()=>{clearTimeout(t);st.innerHTML=`<p class="small mut">Statistiques indisponibles sur cet affichage.</p>`})}catch(e){clearTimeout(t);st.innerHTML=`<p class="small mut">Statistiques indisponibles sur cet affichage.</p>`}})();
+   st.innerHTML=`<p><b>${fr(rows.length)}</b> participation${rows.length>1?"s":""} enregistrée${rows.length>1?"s":""} dans ce navigateur · score moyen <b>${fr(avg,1)} / 10</b></p>`+QZ.map((qq,i)=>{const ok=rows.filter(r=>r.answers[i]===qq[2]).length/rows.length;return `<div class="stat"><span>Question ${i+1}</span><div class="tr"><i style="width:${ok*100}%"></i></div><b>${pct(ok,0)}</b></div>`}).join("")+`<p class="small mut">Part de bonnes réponses par question, sur vos participations locales.</p>`};
+  stats();
 }
 
 /* ---- Lab Elyon ---- */
@@ -1474,8 +1487,101 @@ const BRIEF=(()=>{const L=["DONNÉES DU CABINET ELYON AUDIT & ADVISORY (Rabat). 
  L.push("\nDerniers cours connus : "+QUOTES.map(q=>`${q.t} ${q.p} ${q.u}${q.v!=null?" ("+q.v+" %)":""} au ${q.d}`).join(" ; "),"Comparaison 2022-2025 (moyennes) : marge nette RISMA 16,6 %, Accor 10,2 %, Marriott 10,9 % ; rentabilité de l’actif 5,1 %, 4,5 %, 10,0 % ; autonomie financière 38,6 %, 44,9 %, −6,4 %. Indice du CA 2025 (base 100 en 2021) : 311, 256, 189. Intensité des honoraires : 1,05 ‰, 0,27 ‰, 0,06 ‰ du CA audité.");
  return L.join("\n")})();
 const IAR="Tu es l’assistant du site d’Elyon Audit & Advisory. Réponds en français, en 2 à 6 phrases ou une courte liste, uniquement à partir des DONNÉES ci-dessous. Cite les chiffres avec leur unité et l’exercice. Si l’information n’y est pas, dis-le simplement et propose de contacter le cabinet. Ne donne aucun conseil d’investissement ni d’opinion d’audit (les dossiers sont au stade de la planification). N’invente ni chiffre, ni nom, ni source. Texte brut sans Markdown.\n\n"+BRIEF;
-let SMP;const smpP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){return null}})().then(x=>SMP=x);
-let TTS;const ttsP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use("tts"):null}catch(e){return null}})().then(x=>TTS=x);
+/* Assistant : local par défaut, génératif si une clé est enregistrée */
+const IAK="elyon.ia";
+const iaCfg=()=>{try{return JSON.parse(localStorage.getItem(IAK)||"null")}catch(e){return null}};
+const iaSet=v=>{try{if(v&&v.key)localStorage.setItem(IAK,JSON.stringify(v));else localStorage.removeItem(IAK)}catch(e){}};
+const iaNom=()=>{const c=iaCfg();if(!c||!c.key||c.provider==="local")return"locale";
+ return (c.provider==="anthropic"?"Anthropic · ":"API · ")+(c.model||(c.provider==="anthropic"?"claude-sonnet-4-5":"modèle"))};
+const PLAIN=t=>String(t).replace(/\s+/g," ").trim();
+const STOPA=new Set("le la les un une des du au aux et ou a en pour avec sur dans par ce cet cette ces qui que quoi quel quelle quelles quand comment combien est sont etre je tu il nous vous ils leur leurs plus moins tout tous toute entre deux trois cinq notre nos votre vos aussi bien autre chaque ainsi donc mais or si non oui etre avoir fait faite faits depuis apres avant vers chez".split(" "));
+const nrm=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ");
+const rcs=t=>nrm(t).split(" ").filter(w=>w.length>2&&!STOPA.has(w));
+const PHR=BRIEF.split(/(?<=[.;:!?])\s|\n/).map(PLAIN).filter(s=>s.length>28)
+ .map(s=>({t:s,w:[...new Set(rcs(s))]}));
+const INDX=(()=>{const m={};PHR.forEach((p,i)=>p.w.forEach(w=>{(m[w]=m[w]||[]).push(i)}));return m})();
+function chercher(q,n){n=n||3;const ws=rcs(q);if(!ws.length)return[];const sc={},hit={};
+ ws.forEach(w=>{const cles=Object.keys(INDX).filter(k=>k===w||k.indexOf(w)===0||w.length>4&&w.indexOf(k)===0);
+  const idf=Math.log(1+PHR.length/(cles.length||1));
+  cles.forEach(k=>INDX[k].forEach(i=>{sc[i]=(sc[i]||0)+idf;(hit[i]=hit[i]||{})[w]=1}))});
+ return Object.keys(sc).map(i=>({i:+i,s:sc[i],h:Object.keys(hit[i]).length}))
+  .filter(x=>x.h>1).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>PHR[x.i].t)}
+const SOC=["risma","accor","marriott"];
+const which=t=>{const x=nrm(t);for(const k of SOC)if(x.indexOf(k)>=0)return k;return null};
+function localReponse(q){const t=nrm(q);const k=which(t);const c=k?C[k]:null;const d=c?c.dev:"";
+ const A=[];const add=x=>{if(x)A.push(PLAIN(x))};
+ if(c&&/seuil|signification|planification|remont/.test(t)){
+  add("Seuil de signification "+c.nom+" ("+d+") : "+Y.map((y,i)=>y+" "+fr(c.seu[i],1)).join(" ; ")+".");
+  add("Seuil de planification : "+Y.map((y,i)=>y+" "+fr(c.plan[i],1)).join(" ; ")+". "+c.pseu);
+  add("Seuil de remontée "+Y[4]+" : "+fr(c.plan[4]*.05,2)+" "+d+", soit 5 % de la planification.");
+ }else if(c&&/risque|fraude|important|attention/.test(t)){
+  add("Risques retenus au dossier "+c.nom+" : "+c.risques.map(r=>r[0]+" ["+r[1]+"] — "+r[2]).join(" · ")+".");
+ }else if(c&&/synthese|resume|parle|presente|dis-moi|qu est-ce/.test(t)){
+  add(SUM[k]());
+ }else if(c&&/budget|honorair|cout|heur/.test(t)){
+  add("Budget "+c.nom+" : "+c.btot+". "+c.pbud);
+  add("Répartition par exercice : "+Y.map((y,i)=>y+" "+fr(c.bud[i][0])+" h pour "+fr(c.bud[i][1])+" "+c.hdev).join(" ; ")+".");
+ }else if(c&&/equipe|assoc|personne|intervenant|qui /.test(t)){
+  add("Équipe "+c.nom+" : "+c.equipe.map(e=>e[0]+" — "+e[1]).join(" · ")+".");
+  add(c.pequipe);
+ }else if(c&&/calendrier|rapport|livr|quand|date|lot|archiv/.test(t)){
+  add("Calendrier "+c.nom+" : "+c.lots.map(l=>l[0]+" du "+l[1]+" au "+l[2]).join(" · ")+".");
+ }else if(c&&/chiffre|affaires|resultat|marge|rentabil|actif|propre|croiss|evolution|donnees|comptes/.test(t)){
+  add(c.nom+" ("+d+") : "+c.rows.map(r=>r[0]+" "+(typeof r[1][0]==="number"?Y.map((y,i)=>y+" "+fr(r[1][i],c.dec)).join(" ; "):Y.map((y,i)=>y+" "+r[1][i]).join(" ; "))).join(" · ")+".");
+  add("Source : "+c.src);
+ }else if(c&&/fait|evenement|cmg|ennismore|citizen|acquisition|20\d\d/.test(t)){
+  add("Faits marquants "+c.nom+" : "+c.faits.map(f=>f[0]+" — "+f[1]).join(" · ")+".");
+ }else if(c&&/limit|reserve|prudence|fiabil/.test(t)){
+  add("Limites des données "+c.nom+" : "+LIM[k].join(" "));
+ }else if(/concurrent|independ|confident|deontol|iesba/.test(t)){
+  add("Le cabinet applique le code IESBA et le référentiel ISQM 1. Trois clients concurrents (RISMA, Accor, Marriott) sont audités par des équipes séparées, avec cloisonnement documentaire et calendrier successif ; chaque intervenant signe une déclaration d’indépendance (réf. EAA-INST-03).");
+ }else if(/methode|norme|isa|demarche|qualite|isqm/.test(t)){
+  add("Méthode : mission en quatre phases — acceptation et contractualisation, planification, exécution, finalisation — soit 24 documents par dossier. Normes ISA, ISQM 1 et 2, code IESBA. Modèle du risque d’audit RA = RI × RC × RND, objectif RA 1 %.");
+ }else if(/seuil|signification/.test(t)&&!c){
+  const ca=x=>C[x].rows[0][1][4];
+  add("Seuils de signification 2025 : RISMA "+fr(C.risma.seu[4],1)+" MMAD, Accor "+fr(C.accor.seu[4],1)+" M€, Marriott "+fr(C.marriott.seu[4],1)+" M$, soit respectivement "+pct(C.risma.seu[4]/ca("risma"),2)+", "+pct(C.accor.seu[4]/ca("accor"),2)+" et "+pct(C.marriott.seu[4]/ca("marriott"),2)+" du chiffre d’affaires audité.");
+ }else if(/compar|meilleur|lequel|laquelle|difference|écart|ecart/.test(t)){
+  add("Comparaison 2022-2025 (moyennes) : marge nette RISMA 16,6 %, Accor 10,2 %, Marriott 10,9 % ; rentabilité de l’actif 5,1 %, 4,5 %, 10,0 % ; autonomie financière 38,6 %, 44,9 %, −6,4 % ; indice du chiffre d’affaires base 100 en 2021 : 311, 256, 189.");
+ }else{
+  const h=chercher(q,3);
+  if(h.length){add("D’après les données publiées du site :");h.forEach(x=>add("• "+x));}
+  else{add("Je ne trouve pas cette information dans les données publiées du site. Le détail figure dans les documents de mission (page Documents) ; vous pouvez aussi contacter le cabinet pour une question précise.");}
+  if(c)add("Sur "+c.nom+", je peux détailler les seuils, les risques, le budget, l’équipe ou le calendrier.");
+ }
+ return A.filter(Boolean).slice(0,6).join("\n\n")}
+async function iaGenerer(question,historique,signal){const cfg=iaCfg();
+ if(!cfg||!cfg.key||cfg.provider==="local")return{text:localReponse(question),local:true};
+ const hist=(historique||[]).slice(-8).map(m=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content)}));
+ if(cfg.provider==="anthropic"){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,
+   headers:{"content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01",
+    "anthropic-dangerous-direct-browser-access":"true"},
+   body:JSON.stringify({model:cfg.model||"claude-sonnet-4-5",max_tokens:700,system:IAR,
+    messages:hist.concat([{role:"user",content:question}])})});
+  const j=r.ok?await r.json():null;if(!r.ok)throw{code:"api",text:"Réponse du fournisseur refusée ("+r.status+")."};
+  const txt=(j&&j.content||[]).map(x=>x.text||"").join("").trim();
+  return{text:txt||"Le modèle n’a rien renvoyé.",local:false}}
+ const base=(cfg.url||"https://api.openai.com/v1").replace(/\/+$/,"");
+ const r=await fetch(base+"/chat/completions",{method:"POST",signal,
+  headers:{"content-type":"application/json","authorization":"Bearer "+cfg.key},
+  body:JSON.stringify({model:cfg.model||"gpt-4o-mini",temperature:.3,max_tokens:700,
+   messages:[{role:"system",content:IAR}].concat(hist,[{role:"user",content:question}])})});
+ const j=r.ok?await r.json():null;if(!r.ok)throw{code:"api",text:"Réponse du fournisseur refusée ("+r.status+")."};
+ const txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"";
+ return{text:String(txt).trim()||"Le modèle n’a rien renvoyé.",local:false}}
+/* Lecture à voix haute : synthèse vocale du navigateur */
+const TTS=(()=>{try{if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance!=="function")return null;
+ let cb=null;const et=s=>{try{cb&&cb({state:s})}catch(e){}};
+ const voix=()=>{try{return (speechSynthesis.getVoices()||[]).filter(v=>/^fr/i.test(v.lang||""))[0]}catch(e){return null}};
+ return{onState:f=>{cb=f},
+  speak:(texte,o)=>new Promise((res,rej)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(texte));
+   const v=voix();if(v)u.voice=v;u.lang=(v&&v.lang)||((o&&o.language)||"fr")+"-FR";u.rate=1.02;u.pitch=1;
+   u.onstart=()=>et("playing");u.onend=()=>{et("idle");res({stopped:false})};
+   u.onerror=ev=>{et("idle");rej({code:ev&&ev.error==="interrupted"?"stopped":"fetch"})};
+   speechSynthesis.speak(u);setTimeout(()=>{if(speechSynthesis.speaking)et("playing")},120)}
+  catch(e){et("idle");rej({code:"fetch"})}}),
+  stop:()=>{try{speechSynthesis.cancel()}catch(e){}et("idle");return Promise.resolve()}}}
+ catch(e){return null}})();
 const SUM={risma:()=>{const c=C.risma;return `Synthèse RISMA. Groupe hôtelier coté à Casablanca, propriétaire de ses hôtels exploités sous marques Accor. Chiffre d’affaires 2025 : ${fr(1633.5,1)} millions de dirhams, en hausse de 29 %, soit trois fois le niveau de 2021. Résultat net part du groupe 2025 : ${fr(269.6,1)} millions. Seuil de signification 2025 : ${fr(16.4,1)} millions de dirhams. Principaux risques : dépréciation des actifs hôteliers et du goodwill, endettement, et intégration de CMG en 2025. Budget de la mission : 12 578 heures, 5,9 millions de dirhams hors taxes. Associée responsable : Imane Sabihi.`},
  accor:()=>`Synthèse Accor. Groupe mondial de gestion et de franchise hôtelières, coté à Paris. Chiffre d’affaires 2025 : 5 639 millions d’euros, stable sur un an ; excédent brut d’exploitation courant record de 1 201 millions. Résultat net part du groupe : 449 millions, en baisse de 26 %, à cause de provisions sur une coentreprise et sur Revo. Seuil de signification 2025 : 41,7 millions d’euros. Six auditeurs des composantes. Budget : 33 348 heures, 6,2 millions d’euros hors taxes. Associée responsable : Sara Merimi.`,
  marriott:()=>`Synthèse Marriott. Premier groupe hôtelier mondial, coté au Nasdaq, sous normes américaines. Chiffre d’affaires 2025 : 26 186 millions de dollars, remboursements de coûts inclus, en hausse de 4 %. Résultat net : 2 601 millions. Capitaux propres négatifs depuis 2023, à cause des rachats d’actions. Seuil de signification 2025 : 146,1 millions de dollars. Cinq auditeurs des composantes. Budget : 32 058 heures, 6,6 millions de dollars hors taxes. Associée responsable : Imane Sabihi, avec une revue de la qualité confiée à un associé extérieur.`};
@@ -1492,13 +1598,39 @@ function lab(v){v.appendChild(document.getElementById("t-lab").content.cloneNode
  $("ia-s").addEventListener("click",e=>{const b=e.target.closest("button");if(b){q.value=b.textContent;$("ia-f").requestSubmit()}});
  const add=(cls,t)=>{const d=document.createElement("div");d.className="msg "+cls;d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d};
  $("ia-f").addEventListener("submit",async e=>{e.preventDefault();if(ctl){ctl.abort();return}const t=q.value.trim();if(!t)return;
-  const s=SMP!==undefined?SMP:await Promise.race([smpP,new Promise(r=>setTimeout(()=>r(null),2000))]);
-  add("u",t);q.value="";if(!s){add("a","L’assistant n’est pas disponible sur cet affichage : ouvrez le site dans Claude, ou consultez la page Mission et les documents.");return}
-  turns.push({role:"user",content:t});while(turns.length>12)turns.splice(0,2);
-  const out=add("a","Réflexion…");ctl=new AbortController();btn.textContent="Arrêter";
-  try{const r=await s([{role:"user",content:IAR},{role:"assistant",content:"Compris. Je réponds uniquement à partir de ces données, en français."},...turns],{cache:false,signal:ctl.signal,onText:({text})=>{out.textContent=text;box.scrollTop=box.scrollHeight}});turns.push({role:"assistant",content:r.text})}
-  catch(err){const c=err&&err.code;turns.pop();out.textContent=err&&err.text?err.text:"";if(c!=="cancelled")add("a",c==="not_granted"||c==="sampling_disabled"?"L’assistant n’a pas été autorisé sur cet affichage.":c==="rate_limited"?"Trop de questions pour l’instant : réessayez dans un moment.":"La réponse n’a pas pu aboutir. Réessayez.");if(!out.textContent)out.remove()}
+  add("u",t);turns.push({role:"user",content:t});while(turns.length>12)turns.splice(0,2);
+  q.value="";const out=add("a",iaCfg()&&iaCfg().key?"Réflexion…":"Consultation des dossiers…");
+  ctl=new AbortController();btn.textContent="Arrêter";
+  const ecrire=(el,txt)=>new Promise(ok=>{let i=0;const pas=Math.max(3,Math.ceil(txt.length/90));
+   const t2=setInterval(()=>{i+=pas;el.textContent=txt.slice(0,i);box.scrollTop=box.scrollHeight;
+    if(i>=txt.length){clearInterval(t2);el.textContent=txt;ok()}},24)});
+  try{const r=await iaGenerer(t,turns.slice(0,-1),ctl.signal);
+   if(r.local)await ecrire(out,r.text);else out.textContent=r.text;
+   box.scrollTop=box.scrollHeight;turns.push({role:"assistant",content:r.text});
+   if(r.local&&!out.textContent)out.textContent=r.text}
+  catch(err){const c=err&&err.code;turns.pop();if(c==="AbortError"||(err&&err.name==="AbortError")){out.textContent="Question interrompue."}
+   else{out.textContent=(err&&err.text)||"";add("a",c==="api"?"La réponse générative a été refusée : vérifiez la clé et le modèle dans « Source des réponses ».":"La réponse n’a pas pu aboutir. Vérifiez votre connexion, ou repassez en source locale.")}
+   if(!out.textContent)out.remove()}
   finally{ctl=null;btn.textContent="Envoyer"}});
+ /* réglages de l'assistant */
+ const cf=iaCfg()||{provider:"local",model:"",url:""};
+ $("ia-prov").value=cf.provider||"local";$("ia-mod").value=cf.model||"";$("ia-url").value=cf.url||"";
+ $("ia-src").textContent=iaNom();
+ $("ia-oug").addEventListener("click",()=>{const o=$("ia-pan").hidden;$("ia-pan").hidden=!o;
+  $("ia-oug").setAttribute("aria-expanded",o?"true":"false")});
+ $("ia-prov").addEventListener("change",e=>{const v=e.target.value;
+  $("ia-mod").value=v==="anthropic"?"claude-sonnet-4-5":v==="openai"?"gpt-4o-mini":""});
+ $("ia-sav").addEventListener("click",()=>{const p=$("ia-prov").value,et=$("ia-et");
+  if(p==="local"){iaSet(null);$("ia-src").textContent="locale";
+   et.textContent="Assistant local : réponses calculées sur les données publiées du site, sans envoi réseau.";return}
+  const kk=$("ia-key").value.trim();
+  if(!kk){et.textContent="Indiquez une clé d’API, ou choisissez la source « Locale ».";return}
+  iaSet({provider:p,model:$("ia-mod").value.trim(),key:kk,url:$("ia-url").value.trim()});
+  $("ia-key").value="";$("ia-src").textContent=iaNom();
+  et.textContent="Clé enregistrée dans ce navigateur. Les questions sont envoyées au fournisseur choisi."});
+ $("ia-rst").addEventListener("click",()=>{iaSet(null);$("ia-prov").value="local";$("ia-mod").value="";
+  $("ia-key").value="";$("ia-url").value="";$("ia-src").textContent="locale";
+  $("ia-et").textContent="Retour à la source locale."});
  q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("ia-f").requestSubmit()}});
  /* stress test */
  let sk="risma";const PS=[["Crise de type 2020",-50,-15],["Ralentissement",-10,-2],["Statu quo",0,0],["Croissance",15,1]];
@@ -1527,9 +1659,11 @@ function lab(v){v.appendChild(document.getElementById("t-lab").content.cloneNode
  $("ba-y").addEventListener("click",e=>{const b=e.target.closest("button");if(b){byi=+b.dataset.i;gz()}});gz();
  /* audio */
  let ak="risma";const au=()=>{chips($("au-c"),ak,k=>{ak=k;au()});$("au-t").textContent=SUM[ak]()};au();
- (async()=>{const t=await ttsP;if(!t){$("au-p").disabled=true;$("au-n").textContent="La lecture à voix haute n’est pas disponible sur cet affichage (navigateur ou application non compatible) ; le texte reste lisible ci-dessous.";return}
-  t.onState(({state})=>{if(!$("au-x").isConnected)return;$("au-x").hidden=state==="idle";$("au-p").textContent=state==="idle"?"▶ Écouter":"Lecture en cours…"})})();
- $("au-p").addEventListener("click",async()=>{const t=TTS;if(!t)return;try{await t.speak(SUM[ak](),{language:"fr"})}catch(e){const c=e&&e.code;if(c&&c!=="stopped")$("au-n").textContent=c==="not_granted"?"La lecture à voix haute a été désactivée pour ce site.":c==="rate_limited"?"Trop de lectures pour l’instant : réessayez plus tard.":"La lecture n’a pas pu démarrer."}});
+ if(!TTS){$("au-p").disabled=true;$("au-n").textContent="La synthèse vocale n’est pas disponible dans ce navigateur ; le texte reste lisible ci-dessous."}
+ else{$("au-p").disabled=false;TTS.onState(({state})=>{if(!$("au-p").isConnected)return;
+  $("au-x").hidden=state==="idle";$("au-p").textContent=state==="idle"?"▶ Écouter":"■ Lecture…";
+  $("au-n").textContent=state==="playing"?"Lecture en cours avec la voix du navigateur.":""})}
+ $("au-p").addEventListener("click",async()=>{const t=TTS;if(!t)return;try{await t.speak(SUM[ak](),{language:"fr"})}catch(e){const c=e&&e.code;if(c&&c!=="stopped")$("au-n").textContent="La lecture n’a pas pu démarrer : autorisez la synthèse vocale dans les réglages du navigateur, ou réessayez."}});
  $("au-x").addEventListener("click",()=>{TTS&&TTS.stop().catch(()=>{})});
  /* présentation */
  const S=[["Elyon Audit & Advisory","3","Premiers audits contractuels de groupes hôteliers, exercices 2021 à 2025 : RISMA, Accor, Marriott."],["RISMA : la plus forte croissance","×3,1","Chiffre d’affaires multiplié par 3,1 entre 2021 et 2025 ; seuil 2025 de 16,4 MMAD."],["Accor : un record d’exploitation","1 201 M€","EBE courant 2025 ; résultat net en recul à 449 M€ (provisions coentreprise et Revo)."],["Marriott : l’actif le plus rentable","10,0 %","Rentabilité moyenne de l’actif 2022-2025 ; capitaux propres négatifs depuis 2023."],["Des seuils adaptés à chaque modèle","0,6 à 1,1 %","Seuil de signification en part du chiffre d’affaires ; base capitaux propres écartée chez Marriott."],["Le coût d’un audit de groupe","77 984 h","Heures budgétées sur les trois missions ; plus d’un tiers des honoraires internationaux pour les composantes."],["Prochaines étapes","2027-2029","RISMA de janvier à juillet 2027, Accor de septembre 2027 à mai 2028, Marriott de septembre 2028 à mai 2029."]];
@@ -1543,7 +1677,7 @@ function lab(v){v.appendChild(document.getElementById("t-lab").content.cloneNode
 
 /* ---- Page Le cabinet ---- */
 function cabinetPage(v){v.appendChild(document.getElementById("t-cabinet").content.cloneNode(true));const $=id=>v.querySelector("#"+id);
- $("cb-d").innerHTML=MAN.institutionnel.map(([f])=>`<div><small>${f.slice(0,11)}</small><b>${DTITLE[f]}</b><button type="button" class="dl" data-dl="institutionnel/${f}">Télécharger</button></div>`).join("");
+ $("cb-d").innerHTML=MAN.institutionnel.map(([f])=>`<div><small>${f.slice(0,11)}</small><b>${DTITLE[f]}</b><a class="dl" href="${dlHref("institutionnel",f)}" download="${f}">Télécharger</a></div>`).join("");
  const AS=[["Imane Sabihi","Associée gérante","30,0 %","Direction du cabinet ; associée responsable des missions RISMA et Marriott ; relation avec les directions générales et les comités d’audit.","RISMA (responsable), Marriott (responsable)"],
   ["Sara Merimi","Associée","17,5 %","Associée responsable de la mission Accor ; cycles opérationnels : ventes, achats, trésorerie, stocks.","Accor (responsable), RISMA (cycles)"],
   ["Ihsane El Hajji","Associée","17,5 %","Contrôle interne, contrôles généraux informatiques, lettres de recommandations.","RISMA, Accor"],
@@ -1559,7 +1693,7 @@ function cabinetPage(v){v.appendChild(document.getElementById("t-cabinet").conte
  const arc=i=>{const a0=-Math.PI/2+i*2*Math.PI/n+.02,a1=-Math.PI/2+(i+1)*2*Math.PI/n-.02,P=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const [x0,y0]=P(R1,a0),[x1,y1]=P(R1,a1),[x2,y2]=P(R0,a1),[x3,y3]=P(R0,a0);return `M${x0},${y0} A${R1},${R1} 0 0 1 ${x1},${y1} L${x2},${y2} A${R0},${R0} 0 0 0 ${x3},${y3}Z`};
  const wheel=()=>{W.innerHTML=Q.map((q,i)=>{const am=-Math.PI/2+(i+.5)*2*Math.PI/n,tx=cx+143*Math.cos(am),ty=cy+143*Math.sin(am);const w=q[0].split(" ");const l1=w.slice(0,Math.ceil(w.length/2)).join(" "),l2=w.slice(Math.ceil(w.length/2)).join(" ");
    return `<path d="${arc(i)}" fill="${i===qi?"#c9a24b":i%2?"#16395b":"#0f2a43"}" data-i="${i}" tabindex="0" role="button" aria-label="${q[0]}"><title>${q[0]}</title></path><text x="${tx}" y="${ty-(l2?4:-4)}" text-anchor="middle" font-size="12" fill="${i===qi?"#0f2a43":"#fff"}" pointer-events="none">${l1}</text>${l2?`<text x="${tx}" y="${ty+11}" text-anchor="middle" font-size="12" fill="${i===qi?"#0f2a43":"#fff"}" pointer-events="none">${l2}</text>`:""}`}).join("")+`<circle cx="${cx}" cy="${cy}" r="${R0-8}" fill="var(--card)" stroke="#c9a24b" stroke-width="2"/><text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">ISQM 1</text><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">7 composantes</text>`;
-  $("cb-wx").innerHTML=`<span class="sn">Composante ${qi+1} sur 7</span><h3>${Q[qi][0]}</h3><p style="margin:0">${Q[qi][1]}</p><div class="dlr" style="margin-top:14px"><button type="button" class="dl" data-dl="institutionnel/EAA-INST-02_Rapport_Transparence_2026_Elyon.docx">Rapport de transparence 2026</button></div>`};
+  $("cb-wx").innerHTML=`<span class="sn">Composante ${qi+1} sur 7</span><h3>${Q[qi][0]}</h3><p style="margin:0">${Q[qi][1]}</p><div class="dlr" style="margin-top:14px"><a class="dl" href="${dlHref("institutionnel","EAA-INST-02_Rapport_Transparence_2026_Elyon.docx")}" download="EAA-INST-02_Rapport_Transparence_2026_Elyon.docx">Rapport de transparence 2026</a></div>`};
  W.addEventListener("click",e=>{const p=e.target.closest("path");if(p){qi=+p.dataset.i;wheel()}});W.addEventListener("keydown",e=>{const p=e.target.closest("path");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();qi=+p.dataset.i;wheel();W.querySelector(`path[data-i="${qi}"]`).focus()}});wheel();
  /* charte */
  $("cb-p").innerHTML=[["Intégrité","Être droit et honnête dans toutes les relations professionnelles."],["Objectivité","Ne laisser aucun conflit d’intérêts ni aucune influence compromettre le jugement."],["Compétence et diligence","Maintenir ses connaissances et appliquer les normes avec soin."],["Confidentialité","Respecter le secret professionnel (loi n° 15-89)."],["Comportement professionnel","Respecter les lois et ne pas discréditer la profession."]].map(([t,d])=>`<div><b>${t}</b><span class="mut">${d}</span></div>`).join("");
@@ -1575,7 +1709,7 @@ function cabinetPage(v){v.appendChild(document.getElementById("t-cabinet").conte
  /* méthodo */
  $("cb-ph").innerHTML=PH.map(([t,ids],i)=>`<div><h3>Phase ${i+1} · ${t}</h3><ol>${ids.map(x=>`<li><b>${x}</b><span>${DOCS_BASE[x]}</span></li>`).join("")}</ol></div>`).join("");
  $("cb-b").innerHTML=`<thead><tr><th>Base</th><th class="n">Borne basse</th><th class="n">Borne haute</th></tr></thead><tbody>`+[["Résultat avant impôt","5 %","10 %"],["Total actif","0,5 %","1 %"],["Capitaux propres","1 %","2 %"],["Chiffre d’affaires","0,5 %","1 %"]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("")+"</tbody>";
- $("cb-c").innerHTML=["Chaque calcul des classeurs est contrôlé de façon indépendante : 98 contrôles par dossier, sans écart, pour RISMA, Accor et Marriott.","Chaque conclusion renvoie à un papier de travail référencé.","Dossier assemblé et verrouillé dans les 60 jours (ISA 230).","Revue indépendante de la qualité avant chaque signature (ISQM 2).",'<button type="button" class="dl" data-dl="institutionnel/EAA-INST-04_Manuel_Methodologie_Audit_Elyon.docx">Télécharger le manuel de méthodologie</button>'].map(t=>`<li style="margin-bottom:6px">${t}</li>`).join("");
+ $("cb-c").innerHTML=["Chaque calcul des classeurs est contrôlé de façon indépendante : 98 contrôles par dossier, sans écart, pour RISMA, Accor et Marriott.","Chaque conclusion renvoie à un papier de travail référencé.","Dossier assemblé et verrouillé dans les 60 jours (ISA 230).","Revue indépendante de la qualité avant chaque signature (ISQM 2).",'<a class="dl" href="${dlHref("institutionnel","EAA-INST-04_Manuel_Methodologie_Audit_Elyon.docx")}" download="EAA-INST-04_Manuel_Methodologie_Audit_Elyon.docx">Télécharger le manuel de méthodologie</a>'].map(t=>`<li style="margin-bottom:6px">${t}</li>`).join("");
  /* transparence */
  $("cb-tt").innerHTML=`<thead><tr><th>Mission</th><th class="n">Heures</th><th class="n">Honoraires HT</th><th>Revue de la qualité</th></tr></thead><tbody>`+[["RISMA S.A.","12 578","5 916 373 MAD","A. Lahlou Nabil"],["Accor SA","33 348","6 162 662 €","A. Lahlou Nabil"],["Marriott International","32 058","6 645 272 $","Associé extérieur"]].map(r=>`<tr><td><b>${r[0]}</b></td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join("")+"</tbody>";
  $("cb-s").innerHTML=["<b>Rapports d’audit et de commissariat aux comptes</b> : l’associé expert-comptable responsable de la mission.","<b>Lettres de mission et propositions</b> : l’associée gérante ou l’associé responsable.","<b>Engagements de dépenses significatifs</b> : accord des associés représentant plus de la moitié du capital.","<b>Modifications des statuts</b> : associés représentant au moins les trois quarts du capital."].map(t=>`<li style="margin-bottom:6px">${t}</li>`).join("");
